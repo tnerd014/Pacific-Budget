@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Android Icon Fixer</title>
+  <style>
+    body { font-family: sans-serif; padding: 30px; background: #111; color: #eee; text-align: center; }
+    h1 { color: #0f7466; }
+    .grid { display: flex; gap: 40px; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
+    .card { background: #222; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    canvas { border-radius: 8px; }
+    button { background: #0f7466; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 15px; }
+    button:hover { background: #0b584d; }
+    label { font-size: 13px; color: #aaa; max-width: 220px; }
+  </style>
+</head>
+<body>
+  <h1>Android Icon Fixer</h1>
+  <p>This tool creates a solid-background version of your icon so Android corners are smooth.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Original (broken corners)</h3>
+      <canvas id="original" width="256" height="256"></canvas>
+    </div>
+    <div class="card">
+      <h3>Fixed – Square (for <code>assets/icon.png</code>)</h3>
+      <canvas id="fixed" width="512" height="512" style="width:256px;height:256px;"></canvas>
+      <label>Use this for Capacitor native icons. Android will round the corners perfectly.</label>
+      <button onclick="download('fixed', 'icon.png')">⬇ Download icon.png</button>
+    </div>
+    <div class="card">
+      <h3>Preview – How Android will show it</h3>
+      <canvas id="preview" width="256" height="256"></canvas>
+      <label>Simulated Android squircle mask preview</label>
+    </div>
+  </div>
+
+  <script>
+    const img = new Image();
+    // Try public URL path (when served via vite)
+    img.src = '/public/icon-512.png';
+
+    img.onload = () => {
+      // 1. Original
+      const origCtx = document.getElementById('original').getContext('2d');
+      origCtx.drawImage(img, 0, 0, 256, 256);
+
+      // 2. Fixed – fill transparent background with the dominant gradient color, then draw icon
+      const fixedCanvas = document.getElementById('fixed');
+      const fCtx = fixedCanvas.getContext('2d');
+
+      // Draw icon first to sample colors
+      fCtx.drawImage(img, 0, 0, 512, 512);
+
+      // Sample a pixel near the top-left that is part of the colored background
+      // (around x=40, y=40 should be the teal gradient, not transparent)
+      let sampleX = 40, sampleY = 40;
+      let pixel = fCtx.getImageData(sampleX, sampleY, 1, 1).data;
+
+      // If that pixel is transparent, try a few other spots
+      if (pixel[3] < 200) {
+        const spots = [[60,60],[80,80],[100,100],[30,200],[200,30]];
+        for (const [x,y] of spots) {
+          pixel = fCtx.getImageData(x, y, 1, 1).data;
+          if (pixel[3] > 200) break;
+        }
+      }
+
+      const bgColor = `rgb(${pixel[0]}, ${pixel[1]}, ${pixel[2]})`;
+
+      // Now clear and re-draw with solid background
+      fCtx.clearRect(0, 0, 512, 512);
+
+      // Fill with a gradient matching the icon's background
+      const grad = fCtx.createLinearGradient(0, 0, 512, 512);
+      grad.addColorStop(0, '#00d4aa');   // top-left teal
+      grad.addColorStop(1, '#0a9e7a');   // bottom-right darker teal
+      fCtx.fillStyle = grad;
+      fCtx.fillRect(0, 0, 512, 512);
+
+      // Draw the icon centered and slightly inset to avoid any edge bleed
+      fCtx.drawImage(img, 0, 0, 512, 512);
+
+      // 3. Android squircle preview
+      drawAndroidPreview();
+    };
+
+    img.onerror = () => {
+      // If /public/ path fails, try the root
+      img.src = '/icon-512.png';
+    };
+
+    function drawAndroidPreview() {
+      const fixed = document.getElementById('fixed');
+      const prevCanvas = document.getElementById('preview');
+      const pCtx = prevCanvas.getContext('2d');
+      const s = 256;
+
+      // Draw a squircle clip
+      pCtx.save();
+      pCtx.beginPath();
+      squirclePath(pCtx, 16, 16, s - 32, s - 32, 60);
+      pCtx.clip();
+      pCtx.drawImage(fixed, 0, 0, s, s);
+      pCtx.restore();
+    }
+
+    function squirclePath(ctx, x, y, w, h, r) {
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function download(canvasId, filename) {
+      const canvas = document.getElementById(canvasId);
+      const link = document.createElement('a');
+      link.download = filename;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+  </script>
+</body>
+</html>

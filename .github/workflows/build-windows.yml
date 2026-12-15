@@ -1,0 +1,129 @@
+name: Build & Release Windows Setup (.exe)
+
+on:
+  workflow_dispatch:
+    inputs:
+      create_release:
+        description: 'Publish as a GitHub Release?'
+        required: true
+        type: boolean
+        default: true
+      release_tag:
+        description: 'Custom tag (leave blank to auto-use version from package.json, e.g. v2.0.0)'
+        required: false
+        type: string
+        default: ''
+      is_draft:
+        description: 'Mark release as draft?'
+        required: false
+        type: boolean
+        default: false
+      is_prerelease:
+        description: 'Mark release as pre-release?'
+        required: false
+        type: boolean
+        default: false
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Build Windows EXE
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Determine App Version & Tag
+        id: vars
+        shell: bash
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "VERSION=${VERSION}" >> "$GITHUB_OUTPUT"
+
+          if [ -n "${{ inputs.release_tag }}" ]; then
+            TAG="${{ inputs.release_tag }}"
+          elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+          else
+            TAG="v${VERSION}"
+          fi
+          echo "TAG=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "Building Pacific Budget Version: ${VERSION} with Tag: ${TAG}"
+
+      - name: Build Windows Electron Installer
+        run: npm run electron:build:win
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify Executable Generated
+        shell: bash
+        run: |
+          ls -la dist-electron/
+          if ! compgen -G "dist-electron/*.exe" > /dev/null; then
+            echo "::error::No .exe installer was generated in dist-electron/"
+            exit 1
+          fi
+
+      - name: Upload Artifacts (Action Run)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pacific-Budget-Setup-${{ steps.vars.outputs.VERSION }}
+          path: |
+            dist-electron/*.exe
+            dist-electron/*.blockmap
+            dist-electron/latest.yml
+          retention-days: 30
+
+      - name: Publish to GitHub Releases
+        if: ${{ github.event_name == 'push' || inputs.create_release }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.vars.outputs.TAG }}
+          name: "Pacific Budget ${{ steps.vars.outputs.TAG }}"
+          body: |
+            ## Pacific Budget ${{ steps.vars.outputs.TAG }} (Windows Release)
+
+            ### 📦 Download Windows Installer:
+            Download the installer below and run setup on your Windows 10/11 (64-bit) PC:
+            - **[Pacific Budget Setup ${{ steps.vars.outputs.VERSION }}.exe](https://github.com/${{ github.repository }}/releases/download/${{ steps.vars.outputs.TAG }}/Pacific%20Budget%20Setup%20${{ steps.vars.outputs.VERSION }}.exe)**
+
+            ---
+            *Built automatically by GitHub Actions workflow.*
+          draft: ${{ inputs.is_draft || false }}
+          prerelease: ${{ inputs.is_prerelease || false }}
+          files: |
+            dist-electron/*.exe
+            dist-electron/*.blockmap
+            dist-electron/latest.yml
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Generate Job Summary
+        shell: bash
+        run: |
+          EXE_NAME=$(basename $(ls dist-electron/*.exe | head -n 1))
+          DOWNLOAD_URL="https://github.com/${{ github.repository }}/releases/download/${{ steps.vars.outputs.TAG }}/${EXE_NAME// /%20}"
+          LATEST_URL="https://github.com/${{ github.repository }}/releases/latest/download/${EXE_NAME// /%20}"
+          
+          echo "## 🚀 Windows Installer Built Successfully!" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- **Version**: \`${{ steps.vars.outputs.VERSION }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **File**: \`${EXE_NAME}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **Release Tag**: [\`${{ steps.vars.outputs.TAG }}\`](https://github.com/${{ github.repository }}/releases/tag/${{ steps.vars.outputs.TAG }})" >> $GITHUB_STEP_SUMMARY
+          echo "- **Direct Download Link**: [Download ${EXE_NAME}](${DOWNLOAD_URL})" >> $GITHUB_STEP_SUMMARY
+          echo "- **Permanent Latest Link**: [Download Latest](${LATEST_URL})" >> $GITHUB_STEP_SUMMARY

@@ -1,0 +1,64 @@
+appId: com.pacificbudget.app
+productName: Pacific Budget
+copyright: "Copyright © 2026 Pacific Budget"
+
+directories:
+  output: dist-electron
+  buildResources: build-resources
+
+files:
+  - dist/**/*
+  - electron-dist/**/*
+  - package.json
+  - "!node_modules/@capacitor/**/*"
+  - "!node_modules/**/.gradle/**/*"
+  - "!**/node_modules/**/android/**"
+  - "!**/node_modules/**/ios/**"
+  - "!**/node_modules/**/build/**"
+  - "!**/node_modules/**/.transforms/**"
+  - "!**/node_modules/**/*.kt"
+  - "!**/node_modules/**/*.java"
+  - "!**/node_modules/**/*.swift"
+  - "!**/node_modules/**/*.cpp"
+  - "!**/node_modules/**/*.h"
+
+# Windows installer (.exe via NSIS)
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: build-resources/icon.ico
+  artifactName: "Pacific Budget Setup ${version}.exe"
+
+nsis:
+  include: build-resources/installer.nsh
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  allowElevation: true
+  installerIcon: build-resources/icon.ico
+  uninstallerIcon: build-resources/icon.ico
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: "Pacific Budget"
+  deleteAppDataOnUninstall: false
+
+# macOS (optional future use)
+mac:
+  target:
+    - dmg
+  icon: public/icon-512.png
+  category: public.app-category.finance
+
+# Linux (optional future use)
+linux:
+  target:
+    - AppImage
+  icon: public/icon-512.png
+  category: Finance
+
+publish:
+  provider: github
+  owner: "tnerd014"
+  repo: "Pacific-Budget"
+  releaseType: release

@@ -1,0 +1,95 @@
+name: Release Desktop Build (Windows)
+
+'on':
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version tag (e.g. v2.1.0-rc.1 for Beta, or v2.1.0 for Production). Leave blank to use package.json.'
+        required: false
+        default: ''
+      publish_immediately:
+        description: 'Publish stable release immediately (false = create Draft so you can verify Desktop + Android first)'
+        type: boolean
+        required: false
+        default: false
+
+jobs:
+  desktop-release:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Use Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Determine Release Tag & Channel
+        id: release_info
+        shell: bash
+        run: |
+          if [ -n "${{ github.event.inputs.version }}" ]; then
+            TAG="${{ github.event.inputs.version }}"
+            if [[ ! $TAG =~ ^v ]]; then TAG="v$TAG"; fi
+          elif [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            TAG="${{ github.ref_name }}"
+          else
+            PKG_VER=$(node -p "require('./package.json').version")
+            TAG="v$PKG_VER"
+          fi
+
+          VERSION="${TAG#v}"
+
+          if [[ "$TAG" =~ -(alpha|beta|rc) ]]; then
+            IS_PRERELEASE="true"
+            IS_DRAFT="false"
+            CHANNEL="beta"
+          else
+            IS_PRERELEASE="false"
+            if [ "${{ github.event.inputs.publish_immediately }}" = "true" ]; then
+              IS_DRAFT="false"
+            else
+              IS_DRAFT="true"
+            fi
+            CHANNEL="production"
+          fi
+
+          echo "tag=$TAG" >> $GITHUB_OUTPUT
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "is_prerelease=$IS_PRERELEASE" >> $GITHUB_OUTPUT
+          echo "is_draft=$IS_DRAFT" >> $GITHUB_OUTPUT
+          echo "channel=$CHANNEL" >> $GITHUB_OUTPUT
+
+      - name: Build Windows Electron Installer
+        shell: bash
+        run: |
+          npm run electron:prebuild
+          npx vite build --mode electron
+          npm run electron:compile
+          npx electron-builder --win --x64 --config electron/electron-builder.yml --publish never "-c.extraMetadata.version=${{ steps.release_info.outputs.version }}"
+
+      - name: Upload Windows release assets to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.release_info.outputs.tag }}
+          name: "Pacific Budget ${{ steps.release_info.outputs.tag }}${{ steps.release_info.outputs.is_prerelease == 'true' && ' (Beta / Test)' || '' }}"
+          draft: ${{ steps.release_info.outputs.is_draft == 'true' }}
+          prerelease: ${{ steps.release_info.outputs.is_prerelease == 'true' }}
+          fail_on_unmatched_files: false
+          files: |
+            dist-electron/*.exe
+            dist-electron/*.blockmap
+            dist-electron/latest.yml
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,473 @@
+﻿@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system definition.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+}
+
+:root {
+  --radius: 0.75rem;
+  --background: oklch(0.985 0.005 95);
+  --foreground: oklch(0.18 0.02 180);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.18 0.02 180);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.18 0.02 180);
+  --primary: oklch(0.42 0.11 175);
+  --primary-foreground: oklch(0.99 0.005 180);
+  --secondary: oklch(0.95 0.015 180);
+  --secondary-foreground: oklch(0.25 0.04 180);
+  --muted: oklch(0.96 0.008 180);
+  --muted-foreground: oklch(0.5 0.02 180);
+  --accent: oklch(0.92 0.05 175);
+  --accent-foreground: oklch(0.25 0.06 180);
+  --destructive: oklch(0.58 0.22 27);
+  --destructive-foreground: oklch(0.99 0.005 180);
+  --success: oklch(0.62 0.15 155);
+  --success-foreground: oklch(0.99 0.005 180);
+  --warning: oklch(0.72 0.16 70);
+  --border: oklch(0.9 0.015 180);
+  --input: oklch(0.9 0.015 180);
+  --ring: oklch(0.42 0.11 175);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.984 0.003 247.858);
+  --sidebar-foreground: oklch(0.129 0.042 264.695);
+  --sidebar-primary: oklch(0.208 0.042 265.755);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.968 0.007 247.896);
+  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
+  --sidebar-border: oklch(0.929 0.013 255.508);
+  --sidebar-ring: oklch(0.704 0.04 256.788);
+}
+
+.dark {
+  --background: oklch(0.129 0.042 264.695);
+  --foreground: oklch(0.984 0.003 247.858);
+  --card: oklch(0.208 0.042 265.755);
+  --card-foreground: oklch(0.984 0.003 247.858);
+  --popover: oklch(0.208 0.042 265.755);
+  --popover-foreground: oklch(0.984 0.003 247.858);
+  --primary: oklch(0.929 0.013 255.508);
+  --primary-foreground: oklch(0.208 0.042 265.755);
+  --secondary: oklch(0.279 0.041 260.031);
+  --secondary-foreground: oklch(0.984 0.003 247.858);
+  --muted: oklch(0.279 0.041 260.031);
+  --muted-foreground: oklch(0.704 0.04 256.788);
+  --accent: oklch(0.279 0.041 260.031);
+  --accent-foreground: oklch(0.984 0.003 247.858);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.551 0.027 264.364);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.208 0.042 265.755);
+  --sidebar-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.279 0.041 260.031);
+  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.551 0.027 264.364);
+}
+
+@layer base {
+  /*
+   * Fluid typography â€” scales the root font-size with the viewport.
+   * All Tailwind rem-based sizes (text-sm, text-xl, etc.) cascade from this.
+   *
+   *  â‰¤ 640 px  â†’ 14px  (mobile â€” stays compact)
+   *  1024 px   â†’ 15px
+   *  1440 px   â†’ 16px  (standard desktop baseline)
+   *  â‰¥ 1920 px â†’ 18px  (wide / 4K screens)
+   *
+   * clamp(min, preferred, max)
+   * preferred = 1vw â†’ at 1600px viewport, 1vw = 16px âœ“
+   */
+  html {
+    font-size: clamp(14px, 1vw, 18px);
+    font-family: 'Roboto', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    overscroll-behavior-y: auto;
+  }
+
+  /* Native App Feel: Disable text selection and mobile callouts globally */
+  *,
+  *::before,
+  *::after {
+    border-color: var(--color-border);
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Re-enable selection for typing, inputs, and explicitly selectable elements */
+  input,
+  textarea,
+  [contenteditable="true"],
+  .selectable,
+  .select-text,
+  [data-selectable="true"] {
+    -webkit-user-select: text;
+    -moz-user-select: text;
+    -ms-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+
+  /* Prevent ghost image dragging in webview and desktop */
+  img {
+    -webkit-user-drag: none;
+    user-drag: none;
+  }
+
+  body {
+    font-family: 'Roboto', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    touch-action: auto;
+    overscroll-behavior-y: auto;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Custom Scrollbar Styling for Webkit / Electron on Desktop */
+  @media (min-width: 769px) {
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background-color: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background-color: var(--color-border);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: color-mix(in oklch, var(--color-border) 70%, var(--color-foreground) 30%);
+    }
+    ::-webkit-scrollbar-corner {
+      background-color: transparent;
+    }
+
+    /* For Firefox Desktop */
+    html {
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-border) transparent;
+    }
+  }
+
+  /* Completely hide scrollbars on mobile / touch viewports */
+  @media (max-width: 768px) {
+    ::-webkit-scrollbar {
+      display: none;
+      width: 0px;
+      height: 0px;
+    }
+    * {
+      -ms-overflow-style: none; /* IE and Edge */
+      scrollbar-width: none; /* Firefox */
+    }
+  }
+}
+
+
+
+@layer utilities {
+  .hide-scrollbar::-webkit-scrollbar,
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+    width: 0px;
+    height: 0px;
+  }
+  .hide-scrollbar,
+  .no-scrollbar {
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+  }
+
+  /* â”€â”€ Android WebView / Mobile: momentum scrolling and boundary contain */
+  .scroll-contain {
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* â”€â”€ content-visibility: auto defers rendering of off-screen content.
+     On Android, this can cut layout time on long pages by 40-60%.
+     Apply to major page sections that are below the fold. */
+  .cv-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: 0 400px;
+  }
+}
+
+/* â”€â”€ GPU-composited animation for the floating bulk-action bar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+   Only `transform` and `opacity` are animated â€” both are handled entirely
+   by the compositor thread, so scroll and touch events are never blocked. */
+@keyframes bulkBarSlideUp {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+/* â”€â”€ Promote scroll containers to their own GPU layers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+   Avoids the iOS/Android WebView "paint on scroll" jank for lists that
+   contain many child elements. */
+.promote-layer {
+  will-change: transform;
+  transform: translateZ(0);
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   POLISH ANIMATIONS
+   All use only opacity + transform â€” GPU compositor thread only.
+   No layout properties (width, height, margin) = zero jank.
+   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+/* â”€â”€ Page Route Transitions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+   Applied via key={pathname} wrapper in __root.tsx.
+   MOBILE ONLY â€” desktop navigation is instant; the slide-up would feel
+   sluggish on a fast connection with a mouse pointer.
+   Electron (desktop app) also explicitly disabled via body.is-electron. */
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-enter {
+  animation: pageEnter 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter {
+    animation: none !important;
+  }
+}
+
+/* Eliminate tap delay on nav links */
+nav a, nav button, [role="button"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* â”€â”€ Mobile Bottom-Nav Icon Pop â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+   Active icon rises 2px with a slight spring overshoot (cubic-bezier bounce).
+   160ms keeps it snappy. Applied to the <Icon> wrapper inside the nav items.
+   The nav itself is md:hidden so this class never fires on desktop. */
+@keyframes navIconPop {
+  from { transform: translateY(0) scale(1); }
+  to   { transform: translateY(-2px) scale(1.12); }
+}
+
+.nav-icon-active {
+  animation: navIconPop 160ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* â”€â”€ Tappable Card Lift â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+   MOBILE ONLY â€” on desktop, hover states are the interaction affordance.
+   :active fires on mouse click too which looks wrong on a pointer device. */
+.card-tap {
+  position: relative;
+  overflow: hidden;
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 150ms ease;
+  cursor: pointer;
+}
+
+.card-tap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity 120ms ease;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+/* Material ink touch highlight */
+@media (max-width: 767px) {
+  .card-tap:active::after {
+    opacity: 0.08;
+  }
+}
+
+/* Electron desktop: no card press effect */
+body.is-electron .card-tap:active {
+  transform: none !important;
+  box-shadow: revert !important;
+}
+
+/* â”€â”€ Skeleton Shimmer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+   Enhanced shimmer vs plain animate-pulse.
+   Uses a moving gradient on a ::after pseudo-element so the base colour
+   can be set by the parent without conflicting with the animation. */
+@keyframes shimmer {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(100%);  }
+}
+
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-muted);
+  border-radius: var(--radius-md);
+}
+
+.skeleton-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    oklch(1 0 0 / 12%) 40%,
+    oklch(1 0 0 / 18%) 50%,
+    oklch(1 0 0 / 12%) 60%,
+    transparent 100%
+  );
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+.dark .skeleton-shimmer::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    oklch(1 0 0 / 6%) 40%,
+    oklch(1 0 0 / 10%) 50%,
+    oklch(1 0 0 / 6%) 60%,
+    transparent 100%
+  );
+}
+
+/* â”€â”€ Electron Shell â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+
+.electron-titlebar {
+  background: var(--color-background);
+}
+
+.titlebar-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 40px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  -webkit-app-region: no-drag;
+}
+
+.titlebar-btn:hover {
+  background: var(--color-secondary);
+}
+
+.titlebar-btn.close-btn:hover {
+  background: var(--color-destructive);
+}
+
+.titlebar-btn.close-btn:hover svg {
+  color: var(--color-destructive-foreground) !important;
+}
+
+.electron-statusbar {
+  background: var(--color-card);
+}
+
+/* Push main content down/up when Electron bars are visible */
+body.is-electron {
+  overflow: hidden;
+}
+
+body.is-electron #root {
+  margin-top: 40px;   /* title bar height */
+  height: calc(100vh - 40px - 28px);
+  overflow-y: auto;
+  touch-action: pan-x pan-y;
+  background-color: var(--color-background);
+}
+
